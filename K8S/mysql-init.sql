@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS phishing_database;
+CREATE USER IF NOT EXISTS 'demo'@'%' IDENTIFIED BY 'demo';
+GRANT ALL PRIVILEGES ON phishing_database.* TO 'demo'@'%';
+FLUSH PRIVILEGES;

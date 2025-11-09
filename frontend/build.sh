@@ -8,4 +8,4 @@ export LOCAL_IP
 
 echo "Detected Local IP: $LOCAL_IP"
 
-docker build --build-arg LOCAL_IP=$LOCAL_IP  -t mostafagheta/p_frontend ./frontend
+docker build --build-arg LOCAL_IP=$LOCAL_IP  -t mostafagheta/p_frontend .

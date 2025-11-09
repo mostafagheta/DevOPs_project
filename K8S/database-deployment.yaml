@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database-deployment 
+  namespace: my-application
+  labels:
+    app: mysql-service
+spec:
+  replicas: 1
+  selector:   
+    matchLabels:
+      app: mysql-service
+  template:
+    metadata:
+      labels:
+        app: mysql-service          
+    spec:   
+      containers:
+      - name: mysql-service
+        image: mysql:8
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: MYSQL_ROOT_PASSWORD
+        - name: MYSQL_DATABASE
+          value: phishing_database
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: DB_USER
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: DB_PASSWORD
+        volumeMounts:
+        - name: mysql-initdb
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: mysql-initdb
+        configMap:
+          name: mysql-initdb-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb-config
+  namespace: my-application
+data:
+  init.sql: |
+    CREATE DATABASE IF NOT EXISTS phishing_database;
+    CREATE USER IF NOT EXISTS 'demo'@'%' IDENTIFIED BY 'demo';
+    GRANT ALL PRIVILEGES ON phishing_database.* TO 'demo'@'%';
+    FLUSH PRIVILEGES;
+---
+apiVersion: v1  
+kind: Service 
+metadata:
+  name: mysql-service
+  namespace: my-application
+  labels:
+    app: mysql-service
+spec:
+  selector:
+    app: mysql-service
+  ports:
+  - protocol: TCP
+    port: 3306
+    targetPort: 3306
+  type: ClusterIP
